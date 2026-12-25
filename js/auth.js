@@ -110,6 +110,8 @@
       view: state.view,
       completedModules: state.completedModules || {},
       learnedWords: state.learnedWords || {},
+      checkIns: state.checkIns || {},
+      lastStudyDate: state.lastStudyDate || null,
       updatedAt: new Date().toISOString(),
     };
   }

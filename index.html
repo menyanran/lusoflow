@@ -27,6 +27,18 @@
 
         <nav class="journey-stepper" id="journey-stepper" aria-label="Progress"></nav>
 
+        <div class="hub-nav-pills hidden" id="hub-nav-pills">
+          <button type="button" class="hub-pill-btn" id="nav-calendar-btn">
+            <span>📅</span>
+            <span id="nav-calendar-label">Calendar</span>
+            <span class="streak-mini hidden" id="nav-streak-badge"></span>
+          </button>
+          <button type="button" class="hub-pill-btn" id="nav-news-btn">
+            <span>🗞</span>
+            <span id="nav-news-label">Hispanic News</span>
+          </button>
+        </div>
+
         <div class="header-actions" id="header-actions">
           <div class="variant-switch" id="variant-switch" role="group" aria-label="Portuguese Accent">
             <button type="button" class="variant-btn active" data-variant="pt-BR">🇧🇷 BR</button>
@@ -75,9 +87,12 @@
   <script defer src="js/speech.js"></script>
   <script defer src="js/curriculum.js"></script>
   <script defer src="js/curriculum_readings.js"></script>
+  <script defer src="js/hispanic_news_data.js"></script>
   <script defer src="js/views/onboarding.js"></script>
   <script defer src="js/views/placement.js"></script>
   <script defer src="js/views/studyPlan.js"></script>
+  <script defer src="js/views/calendar.js"></script>
+  <script defer src="js/views/hispanicNews.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

@@ -11,9 +11,11 @@
     goal: null,
     level: null,
     placementResult: null,
-    view: "language", // language | goal | placement-intro | placement-test | placement-result | study-plan
+    view: "language", // language | goal | placement-intro | placement-test | placement-result | study-plan | calendar | hispanic-news
     completedModules: {},
     learnedWords: {},
+    checkIns: {}, // { "YYYY-MM-DD": { level, goal, seconds, completedAt } }
+    lastStudyDate: null,
   });
 
   LusoFlow.state = defaultState();
@@ -79,6 +81,10 @@
         ...(LusoFlow.state.learnedWords || {}),
         ...(remote.learnedWords || {}),
       },
+      checkIns: {
+        ...(LusoFlow.state.checkIns || {}),
+        ...(remote.checkIns || {}),
+      },
     };
     if (!merged.lang) merged.view = "language";
     LusoFlow.state = merged;
@@ -98,6 +104,14 @@
       if (!LusoFlow.state.lang) {
         LusoFlow.state.view = "language";
       }
+      // Fresh day: reset today's 4-module checkmarks while keeping all calendar check-ins & learned words
+      if (LusoFlow.getTodayKey) {
+        const todayKey = LusoFlow.getTodayKey();
+        if (LusoFlow.state.lastStudyDate && LusoFlow.state.lastStudyDate !== todayKey) {
+          LusoFlow.state.completedModules = {};
+        }
+        LusoFlow.state.lastStudyDate = todayKey;
+      }
     } catch (e) {
       LusoFlow.state = defaultState();
     }
@@ -113,15 +127,37 @@
     toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
   };
 
+  LusoFlow.recordTodayCheckIn = function () {
+    const todayKey = LusoFlow.getTodayKey ? LusoFlow.getTodayKey() : new Date().toISOString().slice(0, 10);
+    LusoFlow.state.checkIns = LusoFlow.state.checkIns || {};
+    const already = Boolean(LusoFlow.state.checkIns[todayKey]);
+    LusoFlow.state.checkIns[todayKey] = {
+      level: LusoFlow.state.level || "A0",
+      goal: LusoFlow.state.goal || "travel",
+      seconds: Math.max(LusoFlow.getTimerSeconds(), (LusoFlow.state.checkIns[todayKey] && LusoFlow.state.checkIns[todayKey].seconds) || 0),
+      completedAt: new Date().toISOString(),
+    };
+    LusoFlow.state.lastStudyDate = todayKey;
+    LusoFlow.saveState();
+    if (!already) {
+      LusoFlow.showToast(LusoFlow.t("calCheckedToast"));
+    }
+  };
+
   LusoFlow.speakPortuguese = function (text, slow = false, onEnd) {
+    return LusoFlow.speakLanguage(text, LusoFlow.state.variant || "pt-BR", slow, onEnd);
+  };
+
+  LusoFlow.speakLanguage = function (text, langCode = "pt-BR", slow = false, onEnd) {
     const ok = LusoFlow.Speech.speak(text, {
-      variant: LusoFlow.state.variant || "pt-BR",
+      variant: langCode,
       slow,
       onEnd,
     });
     if (!ok) {
       LusoFlow.showToast(LusoFlow.t("audioUnsupported"));
     }
+    return ok;
   };
 
   LusoFlow.setLanguage = function (code, { advanceFromLanding = false } = {}) {
@@ -163,6 +199,12 @@
     const stepperEl = document.getElementById("journey-stepper");
     const variantEl = document.getElementById("variant-switch");
     const langDropEl = document.getElementById("lang-dropdown-wrap");
+    const hubPillsEl = document.getElementById("hub-nav-pills");
+    const navCalBtn = document.getElementById("nav-calendar-btn");
+    const navCalLbl = document.getElementById("nav-calendar-label");
+    const navStreak = document.getElementById("nav-streak-badge");
+    const navNewsBtn = document.getElementById("nav-news-btn");
+    const navNewsLbl = document.getElementById("nav-news-label");
     const authBtn = document.getElementById("auth-open-btn");
     const authAvatar = document.getElementById("auth-avatar-dot");
     const authLabel = document.getElementById("auth-btn-label");
@@ -188,6 +230,7 @@
       actionsEl.classList.remove("hidden");
       if (variantEl) variantEl.classList.add("hidden");
       if (langDropEl) langDropEl.classList.add("hidden");
+      if (hubPillsEl) hubPillsEl.classList.add("hidden");
       stepperEl.classList.add("hidden");
       return;
     }
@@ -199,6 +242,22 @@
     actionsEl.classList.remove("hidden");
     if (variantEl) variantEl.classList.remove("hidden");
     if (langDropEl) langDropEl.classList.remove("hidden");
+    if (hubPillsEl) {
+      hubPillsEl.classList.remove("hidden");
+      if (navCalLbl) navCalLbl.textContent = t("navCalendar");
+      if (navNewsLbl) navNewsLbl.textContent = t("navNews");
+      if (navCalBtn) navCalBtn.classList.toggle("active", st.view === "calendar");
+      if (navNewsBtn) navNewsBtn.classList.toggle("active", st.view === "hispanic-news");
+      if (navStreak && LusoFlow.getCheckInStats) {
+        const stats = LusoFlow.getCheckInStats();
+        if (stats.streak > 0) {
+          navStreak.textContent = `🔥${stats.streak}`;
+          navStreak.classList.remove("hidden");
+        } else {
+          navStreak.classList.add("hidden");
+        }
+      }
+    }
     stepperEl.classList.remove("hidden");
 
     // Current language pill
@@ -239,7 +298,7 @@
       "placement-result": 2,
       "study-plan": 3,
     };
-    const activeIdx = viewToStep[st.view] ?? 0;
+    const activeIdx = viewToStep[st.view] ?? -1;
 
     const stepTargets = [
       { view: "language", enabled: true, done: Boolean(st.lang) },
@@ -293,6 +352,12 @@
       case "study-plan":
         LusoFlow.Views.renderStudyPlan(root);
         break;
+      case "calendar":
+        LusoFlow.Views.renderCalendar(root);
+        break;
+      case "hispanic-news":
+        LusoFlow.Views.renderHispanicNews(root);
+        break;
       default:
         LusoFlow.Views.renderLanguageSelect(root);
     }
@@ -329,6 +394,20 @@
         renderHeaderChrome();
       });
     });
+
+    // Hub navigation pills (Calendar & Hispanic News)
+    const navCalBtn = document.getElementById("nav-calendar-btn");
+    if (navCalBtn) {
+      navCalBtn.addEventListener("click", () => {
+        LusoFlow.navigate("calendar");
+      });
+    }
+    const navNewsBtn = document.getElementById("nav-news-btn");
+    if (navNewsBtn) {
+      navNewsBtn.addEventListener("click", () => {
+        LusoFlow.navigate("hispanic-news");
+      });
+    }
 
     // Account modal button
     const authOpenBtn = document.getElementById("auth-open-btn");

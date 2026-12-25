@@ -17,9 +17,9 @@
     global.speechSynthesis.onvoiceschanged = loadVoices;
   }
 
-  function pickPortugueseVoice(variant) {
+  function pickVoice(langCode) {
     const voices = voicesCache.length ? voicesCache : loadVoices();
-    const target = (variant || "pt-BR").toLowerCase();
+    const target = (langCode || "pt-BR").toLowerCase();
     return (
       voices.find((v) => v.lang && v.lang.toLowerCase() === target) ||
       voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(target.split("-")[0])) ||
@@ -45,7 +45,7 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = variant;
       utter.rate = slow ? 0.68 : 0.94;
-      const voice = pickPortugueseVoice(variant);
+      const voice = pickVoice(variant);
       if (voice) utter.voice = voice;
       utter.onstart = () => onStart && onStart();
       utter.onend = () => onEnd && onEnd();

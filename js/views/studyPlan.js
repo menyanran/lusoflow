@@ -168,6 +168,7 @@
 
     const timerSec = LusoFlow.getTimerSeconds();
     const timerRunning = LusoFlow.isTimerRunning();
+    const calStats = LusoFlow.getCheckInStats ? LusoFlow.getCheckInStats() : { checkedToday: false, streak: 0 };
 
     root.innerHTML = `
       <section class="view-enter">
@@ -210,6 +211,14 @@
               <div class="mini-track">
                 <div class="mini-fill" style="width:${Math.round((doneCount / MODULES.length) * 100)}%;background:var(--emerald);"></div>
               </div>
+              <div class="sidebar-checkin-box ${calStats.checkedToday ? "done" : ""}">
+                <div style="font-weight:800;margin-bottom:6px;">
+                  ${esc(calStats.checkedToday ? t("calSidebarDone") : t("calSidebarPending"))}
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-sidebar-calendar" style="width:100%;">
+                  📅 ${esc(t("calOpenCalendarBtn"))}
+                </button>
+              </div>
               <div class="sidebar-actions">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-plan-switch-goal">${esc(t("planSwitchGoal"))}</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="btn-plan-retake">${esc(t("planRetakeTest"))}</button>
@@ -245,6 +254,11 @@
         ui.activeModule = btn.getAttribute("data-select-mod");
         LusoFlow.Views.renderStudyPlan(root);
       });
+    });
+
+    root.querySelector("#btn-sidebar-calendar").addEventListener("click", () => {
+      LusoFlow.Speech.stop();
+      LusoFlow.navigate("calendar");
     });
 
     root.querySelector("#btn-plan-switch-goal").addEventListener("click", () => {
@@ -304,7 +318,12 @@
         LusoFlow.Speech.stop();
         LusoFlow.state.completedModules = LusoFlow.state.completedModules || {};
         LusoFlow.state.completedModules[modKey] = true;
-        LusoFlow.saveState();
+        const allDone = MODULES.every((m) => LusoFlow.state.completedModules[m]);
+        if (allDone && LusoFlow.recordTodayCheckIn) {
+          LusoFlow.recordTodayCheckIn();
+        } else {
+          LusoFlow.saveState();
+        }
         if (idx < MODULES.length - 1) {
           ui.activeModule = MODULES[idx + 1];
         }
@@ -941,6 +960,7 @@
           </div>
         </div>
         <div class="action-bar-center">
+          <button type="button" class="btn btn-emerald" id="btn-open-cal-done">📅 ${esc(t("calOpenCalendarBtn"))}</button>
           <button type="button" class="btn btn-secondary" id="btn-review-lesson">${esc(t("practiceAgain"))}</button>
           <button type="button" class="btn btn-primary" id="btn-try-new-goal">${esc(t("newGoalBtn"))}</button>
         </div>
@@ -1008,11 +1028,24 @@
     stage.querySelector("#btn-finish-session").addEventListener("click", () => {
       LusoFlow.pauseSessionTimer();
       LusoFlow.state.completedModules = LusoFlow.state.completedModules || {};
-      LusoFlow.state.completedModules.wrapup = true;
-      LusoFlow.saveState();
+      MODULES.forEach((m) => {
+        LusoFlow.state.completedModules[m] = true;
+      });
+      if (LusoFlow.recordTodayCheckIn) {
+        LusoFlow.recordTodayCheckIn();
+      } else {
+        LusoFlow.saveState();
+      }
       ui.sessionFinished = true;
-      LusoFlow.Views.renderStudyPlan(root);
+      LusoFlow.render(); // Refresh study plan & header streak badge
     });
+
+    const openCalDone = stage.querySelector("#btn-open-cal-done");
+    if (openCalDone) {
+      openCalDone.addEventListener("click", () => {
+        LusoFlow.navigate("calendar");
+      });
+    }
 
     const reviewBtn = stage.querySelector("#btn-review-lesson");
     if (reviewBtn) {

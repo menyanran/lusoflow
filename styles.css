@@ -2024,6 +2024,499 @@ button {
 }
 
 /* =========================================================
+   Header Hub Nav Pills (Calendar & Hispanic News)
+   ========================================================= */
+.hub-nav-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.hub-pill-btn:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+}
+
+.hub-pill-btn.active {
+  background: var(--cobalt);
+  color: #fff;
+  border-color: var(--cobalt);
+}
+
+.streak-mini {
+  background: var(--terracotta);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.hub-pill-btn.active .streak-mini {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* =========================================================
+   Study Calendar & Daily Check-In
+   ========================================================= */
+.cal-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.cal-stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cal-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.cal-stat-icon.fire { background: var(--terracotta-soft); }
+.cal-stat-icon.check { background: var(--emerald-soft); }
+.cal-stat-icon.month { background: var(--cobalt-soft); }
+
+.cal-stat-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.cal-stat-label {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.cal-board {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.cal-month-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.cal-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.cal-day-cell {
+  aspect-ratio: 1 / 0.88;
+  min-height: 56px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-warm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  transition: all 0.16s ease;
+  color: var(--ink);
+}
+
+.cal-day-cell.empty {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.cal-day-cell:not(.empty):hover {
+  border-color: var(--cobalt);
+  transform: translateY(-1px);
+}
+
+.cal-day-cell.today {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 2px rgba(30, 77, 140, 0.14);
+}
+
+.cal-day-cell.checked {
+  background: linear-gradient(180deg, #f3fbf7 0%, var(--emerald-soft) 100%);
+  border-color: #7ccfb0;
+}
+
+.cal-day-cell.selected {
+  outline: 2.5px solid var(--terracotta);
+  outline-offset: 1px;
+}
+
+.cal-day-num {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.cal-stamp {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(31, 122, 90, 0.25);
+}
+
+.cal-dot-pending {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cobalt);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.cal-detail-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sidebar-checkin-box {
+  margin-top: 14px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-warm);
+  font-size: 0.82rem;
+}
+
+.sidebar-checkin-box.done {
+  background: var(--emerald-soft);
+  border-color: #a9dec8;
+  color: #145740;
+}
+
+/* =========================================================
+   Hispanic News Hub (Spain & Mexico Hot Topics + Live RSS)
+   ========================================================= */
+.news-hero {
+  background: linear-gradient(135deg, #8b2635 0%, #b53d2e 55%, #d96b38 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 28px 30px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-md);
+}
+
+.news-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  margin: 8px 0 8px;
+}
+
+.news-hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 700px;
+  font-size: 0.96rem;
+}
+
+.news-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.news-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.news-filter-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+.news-filter-btn:hover {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.news-filter-btn.active {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #fff;
+}
+
+.news-list {
+  display: grid;
+  gap: 20px;
+}
+
+.news-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.news-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.country-chip.es {
+  background: #fdf0ea;
+  color: #a12c1d;
+  border: 1px solid #f2c8b8;
+}
+
+.country-chip.mx {
+  background: var(--emerald-soft);
+  color: #135a41;
+  border: 1px solid #b5e3cf;
+}
+
+.country-chip.latam {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+  border: 1px solid var(--cobalt-border);
+}
+
+.news-headline-es {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  line-height: 1.38;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.news-headline-tr {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+.news-discussion-box {
+  background: var(--gold-soft);
+  border: 1px solid #f0d79f;
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+  color: #6b460a;
+  line-height: 1.6;
+}
+
+.news-original-box {
+  background: #fffdf9;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--terracotta);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.news-original-text {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.78;
+  color: var(--ink);
+  margin: 8px 0 0;
+}
+
+.news-translation-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.news-keywords-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.news-kw-chip {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+}
+
+.news-kw-chip strong {
+  color: var(--cobalt);
+}
+
+.news-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.live-feed-section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.live-item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.live-item-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--ink);
+}
+
+.live-item-excerpt {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .cal-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .cal-day-cell {
+    min-height: 46px;
+    border-radius: 10px;
+  }
+  .hub-pill-btn {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+}
+
+/* =========================================================
    Responsive
    ========================================================= */
 @media (max-width: 900px) {
